@@ -1,11 +1,15 @@
-import database from "../Db/database.js"
+import pool from "../Db/db.js"
 
-const products = database.products
 
 
 //returns all the products
 export const getAllProducts = (req, res) => {
-    return res.json(products)
+   const results = pool.query(`SELECT * FROM products`)
+   if(results.rows.length === 0){
+    return res.status(400).json({"message": "products not found"})
+   }
+
+   return res.json(results.rows)
 }
 
 //get one product by Id
@@ -13,18 +17,19 @@ export const getOneProduct = (req, res) => {
     //const id = req.params.id => also correct depends on your choice
     const { id } = req.params
 
-    const product = products.find((p) => p.id === Number(id))
-    if (!product) {
+    const results = pool.query(`SELECT * FROM products WHERE productid = $1`, [id])
+
+    if (results.rows.length === 0 ) {
         return res.status(404).json({ error: "Product not found" })
     }
-    return res.json(product)
+    return res.json(results.rows[0])
 }
 
 //filter products by category
 export const filterProductsByCategory = (req, res) => {
     const { category } = req.query;
 
-    const filteredProducts = products.filter((p) => p.category === category)
+    const results = pool.query(`SELECT * FROM products WHERE categor`) //JOIN
     if (filteredProducts.length === 0) {
         return res.status(404).json({ error: "no products in this category" })
     }
