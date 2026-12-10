@@ -4,9 +4,18 @@ import {
     getUserProfileModel,
     addUserModel,
     updateUserModel,
-    deleteUserModel
+    deleteUserModel,
+    getUserByEmailModel,
+    saveResetTokenModel,
+    getUserByResetTokenModel,
+    updatePasswordModel
 } from "../models/userModel.js";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
+
+//hashtoken
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex")
 
 export const addUserService = async (userData) => {
     const { username, fullname, email, password, role } = userData;
@@ -90,3 +99,71 @@ export const deleteUserService = async (userid) => {
     return result
 
 }
+
+//login user service
+export const loginUserService = async (loginData) => {
+    const { email, password } = loginData
+
+    if (!email || !password) {
+        throw new Error("Email and Password are required")
+    }
+    //check in user exists
+    const user = await getUserByEmailModel(email);
+    if (!user) {
+        throw new Error("Invlaid credentials")
+    }
+    //check if password matches
+    const passwordMatch = await bcrypt.compare(password, user.password);
+
+    if (!password) {
+        throw new Error("Invlaid credentials")
+    }
+
+    const token = jwt.sign(
+        { id: user.userid, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
+    )
+
+    return token;
+}
+
+//forgot password
+export const forgotPasswordService = async ({ email }) => {
+    if (!email) {
+        throw new Error("Email is required!");
+    }
+
+    //get user
+    const user = await getUserByEmailModel(email);
+
+    if (!user) return;
+
+    const resetToken = crypto.randomBytes(32).toString("hex"); //generates the reset token
+    const expires = new Date(Date.now() * 15 * 60 * 1000) //15 minutes
+
+
+    //hash the token before storing inside the db
+    const hashedToken = hashToken(resetToken);
+    //save to DB
+    const result = await saveResetTokenModel(user.userid, hashedToken, expires)
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+    //SEND THE EMAIL WITH THE LINK TO RESET => DO THIS IN A LATER SESSION
+    console.log(resetToken)
+}
+
+//reset password
+export const resetPasswordService = async (token, { password }) => {
+    if (!password || password.length < 8) {
+        throw new Error("Password must be at least 8 characters!");
+    }
+
+    const user = await getUserByResetTokenModel(hashToken(token));
+    if (!user) {
+        throw new Error("Reset token is invalid or has expired");
+    }
+
+    const passwordhash = await bcrypt.hash(password, 12);
+    await updatePasswordModel(user.userid, passwordhash);
+};
+

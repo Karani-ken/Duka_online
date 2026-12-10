@@ -68,3 +68,31 @@ export const deleteUserModel = async (userId) => {
 
     return result.rows[0]
 }
+
+//get user by email
+export const getUserByEmailModel = async (email) => {
+    const result = await pool.query(`SELECT * FROM users WHERE email = $1`, [email]);
+    return result.rows[0]
+}
+
+//save reset token
+export const saveResetTokenModel = async (userId, hashedToken, expires) => {
+    const result = await pool.query(`UPDATE users SET reset_token = $1, 
+        reset_token_expires = $2 WHERE userid = $3 RETUNRING *`, [hashedToken, expires, userId]);
+    return result.rows[0];
+}
+
+//get user by reset token and check if the token is expired
+export const getUserByResetTokenModel = async (hashedToken) => {
+    const result = await pool.query(`SELECT * FROM users WHERE reset_token = $1 
+        AND reset_token_expires > NOW()`, [hashedToken])
+
+    return result.rows[0]
+}
+
+//SAVE THE NEW password and clear the reset token so it's not used again
+export const updatePasswordModel = async (userid, hashedPassword) => {
+    const result = await pool.query(`UPDATE users SET password = $1, reset_token = NULL,
+         reset_token_expires = NULL RETURNING *`,[hashedPassword, userid])
+    return result.rows[0];
+}
