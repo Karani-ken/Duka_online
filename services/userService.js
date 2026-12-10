@@ -4,22 +4,52 @@ import {
     getUserProfileModel,
     addUserModel,
     updateUserModel,
-    deleteUserModel
+    deleteUserModel,
+    getUserByEmailModel
 } from "../models/userModel.js";
 import bcrypt from "bcryptjs";
+import jwt  from "jsonwebtoken";
 
 export const addUserService = async (userData) => {
     const { username, fullname, email, password, role } = userData;
     //field validation
     if (!username || !fullname || !email || !password || !role) {
         throw new Error("All fields are required!!")
-    }
+    }    
     //password hash
     const passwordhash = await bcrypt.hash(password, 12);
 
     //save the user in the database
     const result = await addUserModel(username, fullname, email, passwordhash, role)
     return result;
+}
+
+//login user
+export const loginUserService = async (loginData) => {
+    const { email, password } = loginData
+    if (!email || !password) {
+        throw new Error("Email and password are required!!")
+    }
+    //check if the user exists
+    const user = await getUserByEmailModel(email);
+
+    if (!user) {
+        throw new Error("Invalid credentials")     
+    }
+
+    const passwordMatch = await bcrypt.compare(password, user.password) //return true or false
+
+    if (!passwordMatch) {
+        throw new Error("Invalid credentials")
+    }
+
+    const token = jwt.sign(
+        { id: user.userid, email: user.email, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRES_AT || '1d' } // expires after 1 day
+    )
+    
+    return token;
 }
 
 export const getAllUsersService = async () => {

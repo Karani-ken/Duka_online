@@ -4,10 +4,35 @@ import {
     getUsersByRoleService,
     addUserService,
     updateUserService,
-    deleteUserService
+    deleteUserService,
+    loginUserService
 } from "../services/userService.js";
 
+//add new user
+export const addUser = async (req, res) => {
+    try {
+        const result = await addUserService(req.body);
+        console.log(result)
+        return res.status(201).json({
+            "message": "User was added successfully!!",
+            "user": result
+        })
+    } catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "failed to add user", "error": error })
+    }
 
+}
+//login 
+export const loginUser = async (req, res) => {
+    try {
+        const result = await loginUserService(req.body)
+        return res.status(200).json({ "message": "Login successfull", "token": result })
+    } catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "Login failed", "error": error })
+    }
+}
 //get all users
 export const getAllUsers = async (req, res) => {
     try {
@@ -45,22 +70,6 @@ export const getUsersByRole = async (req, res) => {
         return res.status(400).json({ "message": "failed", "error": error })
     }
 }
-
-//add new user
-export const addUser = async (req, res) => {
-    try {
-        const result = await addUserService(req.body);
-        return res.status(201).json({
-            "message": "User was added successfully!!",
-            "result": result.rows[0]
-        })
-    } catch (error) {
-        console.log(error)
-        return res.status(400).json({ "message": "failed to add user", "error": error })
-    }
-
-}
-
 
 //update a user
 export const updateUser = async (req, res) => {
