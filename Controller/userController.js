@@ -5,7 +5,9 @@ import {
     addUserService,
     updateUserService,
     deleteUserService,
-    loginUserService
+    loginUserService,
+    forgotPasswordService,
+    resetUserPasswordService
 } from "../services/userService.js";
 
 //add new user
@@ -30,7 +32,7 @@ export const loginUser = async (req, res) => {
         return res.status(200).json({ "message": "Login successfull", "token": result })
     } catch (error) {
         console.log(error)
-        return res.status(400).json({ "message": "Login failed", "error": error })
+        return res.status(400).json({ "message": "Login failed", "error": error.message })
     }
 }
 //get all users
@@ -106,4 +108,31 @@ export const deleteUser = async (req, res) => {
     }
 
 
+}
+
+//forget password
+export const forgotPassword = async (req, res) => {
+    try {
+        const resetUrl = await forgotPasswordService(req.body)
+
+        return res.status(200).json({ "message": "reset url was generated", "reset_url": resetUrl })
+
+    } catch (error) {
+        console.log(error);
+        return res.status(400).json({ "message": "an error occured", "error": error })
+    }
+}
+
+
+//reset password
+export const resetPassword = async (req, res) => {
+    try {
+        const token = req.params;
+        await resetUserPasswordService(token, req.body);
+
+        return res.status(201).json({ "message": "Password reset was successful" })
+    } catch (error) {
+        console.log(error);
+        return res.status(400).json({ "message": "an error occured", "error": error })
+    }
 }

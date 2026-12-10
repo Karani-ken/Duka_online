@@ -6,7 +6,9 @@ import {
     addUser,
     updateUser,
     deleteUser,
-    loginUser
+    loginUser,
+    forgotPassword,
+    resetPassword
 } from "../Controller/userController.js";
 const route = express.Router();
 
@@ -19,6 +21,8 @@ route.post("/add-user", addUser)
 route.post("/login", loginUser)
 route.put("/update/:id", updateUser)
 route.delete("/delete/:id", deleteUser)
+route.post("/forgot-password", forgotPassword)
+route.post("/reset-password/:token", resetPassword)
 
 
 
