@@ -1,12 +1,40 @@
 import express from "express";
-import { getAllCategories, getOneCategory, getOneCategoryAndProducts, addCategory } from "../Controller/categoryController.js";
+import { addCategoryController, 
+    getAllCategoriesController,
+    getCategoryByNameController,
+    getCategoryByIdController,
+    getMainCategoriesController,
+    getSubCategoriesController,
+    deleteCategoryController,
+    updateCategoryController
+ } from "../Controller/categoryController.js";
+
+ 
 
 const route = express.Router();
 
-//endpoints here
-route.post("/add", addCategory)
-route.get("/all", getAllCategories)
-route.get("/getone/:id", getOneCategory)
-route.get("/category/:id", getOneCategoryAndProducts)
+//add category
+route.post("/add", addCategoryController)
 
-export default route
+//get all categories
+route.get("/all", getAllCategoriesController)
+
+//get category by name
+route.get("/getbyname/:name", getCategoryByNameController)
+
+//get category by id
+route.get("/getbyid/:id", getCategoryByIdController)
+
+//get main categories
+route.get("/main", getMainCategoriesController)
+
+//get sub categories
+route.get("/sub/:mainCategoryId", getSubCategoriesController)
+
+//delete category
+route.delete("/delete/:id", deleteCategoryController)
+
+//update category
+route.put("/update/:id", updateCategoryController)
+
+

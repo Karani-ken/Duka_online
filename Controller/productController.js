@@ -29,10 +29,8 @@ export const getOneProduct = (req, res) => {
 export const filterProductsByCategory = (req, res) => {
     const { category } = req.query;
 
-    const results = pool.query(`SELECT  p.productid, p.productname, p.price, p.desc,
-        p.stock, c.category_name AS category
-        FROM products p 
-        JOIN categories c ON c.categoryid = p.categoryid`) //JOIN
+    //get category
+    
     if (filteredProducts.length === 0) {
         return res.status(404).json({ error: "no products in this category" })
     }
