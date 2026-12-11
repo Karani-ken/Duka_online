@@ -14,6 +14,8 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
+import { sendEmail } from "./emailService.js"
+
 //hashtoken
 const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex")
 
@@ -28,6 +30,12 @@ export const addUserService = async (userData) => {
 
     //save the user in the database
     const result = await addUserModel(username, fullname, email, passwordhash, role)
+
+    //send email to the user
+    const subject = "Welcome to Duka Online";
+    const message = `Hello ${fullname},\n\nWelcome to Duka Online! We're thrilled to have you on board.
+     Your account has been successfully created.\n\nIf you have any questions or need assistance, feel free to reach out to our support team.\n\nThank you for choosing Duka Online!\n\nBest regards,\nThe Duka Online Team`;
+    await sendEmail(email, subject, message);
     return result;
 }
 
@@ -149,6 +157,7 @@ export const forgotPasswordService = async ({ email }) => {
     const result = await saveResetTokenModel(user.userid, hashedToken, expires)
     const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
     //SEND THE EMAIL WITH THE LINK TO RESET => DO THIS IN A LATER SESSION
+    await sendEmail(user.email, "Password Reset Request", `Click the link to reset your password: ${resetUrl}`);
     console.log(resetToken)
 }
 

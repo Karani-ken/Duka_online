@@ -6,7 +6,7 @@ dotenv.config();
 
 //create email transporter
 
-const transporter = nodemailer({
+const transporter = nodemailer.createTransport({
     service: "gmail",
 
     auth: {

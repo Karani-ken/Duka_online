@@ -52,7 +52,7 @@ export const addUser = async (req, res) => {
         const result = await addUserService(req.body);
         return res.status(201).json({
             "message": "User was added successfully!!",
-            "result": result.rows[0]
+            "result": result.rows
         })
     } catch (error) {
         console.log(error)

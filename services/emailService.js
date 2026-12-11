@@ -1,4 +1,7 @@
 import transporter from "../config/email.js";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 export const sendEmail = async (to, subject, message) => {
     const mailOptions = {
@@ -8,7 +11,7 @@ export const sendEmail = async (to, subject, message) => {
         text: message
     }
 
-    const response = await transporter.sendEmail(mailOptions);
+    const response = await transporter.sendMail(mailOptions);
 
     return response;
 }
