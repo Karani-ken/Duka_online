@@ -10,6 +10,7 @@ import {
     getUserByResetTokenModel,
     updatePasswordModel
 } from "../models/userModel.js";
+import { sendEmail } from "./emailService.js";
 import crypto from "crypto"
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -27,6 +28,12 @@ export const addUserService = async (userData) => {
 
     //save the user in the database
     const result = await addUserModel(username, fullname, email, passwordhash, role)
+    //send a welcome email
+    //subject
+    const subject = "Welcome to Duka Online";
+    const message = `Hello ${fullname},\n\nWelcome to Duka Online! We're thrilled to have you on board.
+     Your account has been successfully created.\n\nIf you have any questions or need assistance, feel free to reach out to our support team.\n\nThank you for choosing Duka Online!\n\nBest regards,\nThe Duka Online Team`
+     await sendEmail(email, subject, message)
     return result;
 }
 
