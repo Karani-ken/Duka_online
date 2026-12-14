@@ -7,7 +7,7 @@ import userRoutes from "./Routes/user.routes.js"
 import productRoutes from './Routes/product.routes.js';
 import categoryRoutes from "./Routes/category.routes.js"
 import cartRoutes from "./Routes/cart.routes.js"
-//import orderRoutes from "./Routes/orders.routes.js"
+import orderRoutes from "./Routes/orders.routes.js"
 //import paymentRoutes from "./Routes/payments.routes.js"*/
 const PORT = process.env.PORT
 const app = express();
@@ -18,7 +18,7 @@ app.use("/users", userRoutes)
 app.use("/products", productRoutes)
 app.use("/categories", categoryRoutes)
 app.use("/cart", cartRoutes)
-////app.use("/orders", orderRoutes)
+app.use("/orders", orderRoutes)
 //app.use("/payment", paymentRoutes)*/
 
 

@@ -1,11 +1,21 @@
-import express from "express";
-import { getAllOrders, customerOrders, getOneOrder} from "../Controller/orderController.js";
+import { Router } from "express";
+import {
+    createOrder,
+    getMyOrders,
+    getOrderById,
+    getAllOrders,
+    updateOrderStatus
+} from "../Controller/orderController.js";
+import { verifyToken, authorizeRoles } from "../middleware/authMiddleware.js";
 
-const route = express.Router()
+const router = Router();
 
-//endpoint routes
-route.get("/all", getAllOrders)
-route.get("/customer/:id", customerOrders)
-route.get("/order/:id", getOneOrder )
+router.use(verifyToken);
 
-export default route
+router.post("/", createOrder);
+router.get("/my-orders", getMyOrders);   // must come before /:orderid
+router.get("/", authorizeRoles("admin"), getAllOrders);
+router.get("/:orderid", getOrderById);
+router.patch("/:orderid/status", authorizeRoles("admin"), updateOrderStatus);
+
+export default router;

@@ -14,7 +14,7 @@ export const createCartService = async (customerid) => {
         throw new Error("Customer ID is required!!");
     }
     //check if customer exists
-    const customer = await getUserByIdModel(customerid);
+    const customer = await getCartByCustomerIdModel(customerid);
     if (!customer) {
         throw new Error("Customer not found!!");
     }
