@@ -3,7 +3,7 @@ import {
     getProductByIdModel, updateProductModel, deleteProductModel, getProductsByUserIdModel
 } from '../models/productModel.js';
 import { getCategoryByIdModel } from '../models/categoryModel.js';
-import { getUserByIdModel } from '../models/userModel.js';
+import { getUserProfileModel } from '../models/userModel.js';
 //add product service
 export const addProductService = async (productData) => {
     //field validation
@@ -19,7 +19,7 @@ export const addProductService = async (productData) => {
     }
 
     //check if user exists
-    const user = await getUserByIdModel(userid);
+    const user = await getUserProfileModel(userid);
     if (!user) {
         throw new Error("User not found!!");
     }
