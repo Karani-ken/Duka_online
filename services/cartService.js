@@ -5,8 +5,9 @@ import {
     updateCartItemsQuantityModel,
     removeItemFromCartModel,
     clearCartModel,
-    addItemToCartModel
-} from "../models/cartModel";
+    addItemToCartModel,
+    getCartItemsModel
+} from "../models/cartModel.js";
 
 //creating cart
 export const createCartService = async (customerId) => {
@@ -15,8 +16,8 @@ export const createCartService = async (customerId) => {
     }
 
     //check if customer has an existing cart
-    const cart = getCartByCustomerIdModel(customerId)
-
+    const cart = await getCartByCustomerIdModel(customerId)
+   
     if (cart) {
         throw new Error("Cart already exists")
     }
@@ -29,13 +30,14 @@ export const addItemToCartService = async (userid, productid, quantity) => {
     if (!userid || !productid || !quantity) {
         throw new Error("User id, product id and quantity are required!")
     }
-
+    //get product and check if the stock < quantity
     //get the customer cart
     let cart = await getCartByCustomerIdModel(userid);
     if (!cart) {
         cart = await createCartModel(userid)
         return cart;
     }
+
     //add item to cart
     const result = await addItemToCartModel(cart.cartid, productid, quantity)
     return result;
@@ -77,6 +79,26 @@ export const clearCartService = async (cartid) => {
     //clear the cart
     const result = await clearCartModel(cartid);
     return result;
+}
+
+//get a user cart
+export const getCartByUserIdService = async (customerId) => {
+    //if the id is provided
+    if (!customerId) {
+        throw new Error("Customer Id is required!!");
+    }
+
+    //get cart by userid
+    const cart = await getCartByCustomerIdModel(customerId);
+
+    if (!cart) {
+        throw new Error("Cart not found for this user!!")
+    }
+
+    //get the cart items
+    const cartItems = await getCartItemsModel(cart.cartid);
+
+    return [cart, cartItems]
 }
 
 

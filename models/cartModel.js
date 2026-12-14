@@ -19,6 +19,12 @@ export const getCartByCustomerIdModel = async (customerid) => {
     return result.rows[0]
 }
 
+//get cart items
+export const getCartItemsModel = async (cartid) => {
+    const result = await pool.query(`SELECT * FROM cart_items WHERE cartid = $1`, [cartid])
+
+    return result;
+}
 //get cart by id
 export const getCartByIdModel = async (cartid) => {
     const result = await pool.query(`SELECT * FROM carts WHERE cartid = $1`, [cartid]);

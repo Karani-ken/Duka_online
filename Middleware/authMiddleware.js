@@ -3,15 +3,17 @@
  * 
  */
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv"
+dotenv.config()
 //protect the routes: expects header Authorization: Bearer <token>
 export const verifyToken = (req, res, next) => {
-    const header = req.header.authorization;
-
-    if (!header || !header.startWith("Bearer ")) {
+    const header = req.headers.authorization;
+    
+    if (!header || !header.startsWith("Bearer ")) {
         return res.status(401).json({ "message": "No token was provide!!" });
     }
     try {
-        req.user = jwt.verify(header.split(" ")[1], process.env.secret)
+        req.user = jwt.verify(header.split(" ")[1], process.env.JWT_SECRET)
         next()
     } catch (error) {
         return res.status(401).json({ "message": "invalid or expired token!" });
@@ -26,3 +28,4 @@ export const authorizeRoles = (...roles) => (req, res, next) => {
 
     next();
 }
+
