@@ -58,3 +58,12 @@ export const getProductsByUserIdModel = async (userId) => {
     const result = await pool.query(`SELECT * FROM products WHERE userid = $1`, [userId]);
     return result.rows;
 }
+
+//reduce stock after an order is placed
+//the stock >= $1 check makes this atomic: two orders racing for the last item
+//cannot both succeed, and stock can never go negative
+export const decrementProductStockModel = async (productId, quantity) => {
+    const result = await pool.query(`UPDATE products SET stock = stock - $1
+        WHERE productid = $2 AND stock >= $1 RETURNING *`, [quantity, productId]);
+    return result.rows[0];
+}
