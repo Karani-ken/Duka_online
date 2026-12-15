@@ -5,12 +5,11 @@ import dotenv from "dotenv"
 dotenv.config()
 import userRoutes from "./Routes/user.routes.js"
 import cartRoutes from "./Routes/cart.routes.js"
-/*
 import productRoutes from './Routes/product.routes.js';
-
 import categoryRoutes from "./Routes/category.routes.js"
+import cartRoutes from "./Routes/cart.routes.js"
 import orderRoutes from "./Routes/orders.routes.js"
-import paymentRoutes from "./Routes/payments.routes.js"*/
+//import paymentRoutes from "./Routes/payments.routes.js"*/
 const PORT = process.env.PORT
 const app = express();
 //middleware
@@ -18,11 +17,11 @@ app.use(express.json()) //this an express inbuilt method for reading json data
 
 app.use("/users", userRoutes)
 app.use("/cart", cartRoutes)
-/*app.use("/products", productRoutes)
-
+app.use("/products", productRoutes)
 app.use("/categories", categoryRoutes)
-app.use("/orders", orderRoutes)
-app.use("/payment", paymentRoutes)*/
+app.use("/cart", cartRoutes)
+//app.use("/orders", orderRoutes)
+//app.use("/payment", paymentRoutes)*/
 
 
 

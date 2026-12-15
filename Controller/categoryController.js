@@ -1,5 +1,14 @@
 
-import { addCategoryService, getAllCategoriesService } from "../services/categoryService.js";
+import {
+    addCategoryService,
+    getAllCategoriesService,
+    getCategoryByNameService,
+    getCategoryByIdService,
+    getMainCategoriesService,
+    getSubCategoriesService,
+    deleteCategoryService,
+    updateCategoryService
+} from "../services/categoryService.js";
 
 //add category 
 
@@ -27,39 +36,83 @@ export const getAllCategories = async (req, res) => {
     }
 
 }
-//get one category
-export const getOneCategory = (req, res) => {
-    //category id from the params
-    const { id } = req.params;
-    const category = categories.find((c) => c.id === Number(id));
 
-    if (!category) {
-        return res.status(404).json({ error: "Category not found!" })
+//get category by name
+export const getCategoryByName = async (req, res) => {
+    try {
+        const { name } = req.params
+        const category = await getCategoryByNameService(name)
+        return res.status(200).json(category)
     }
-
-    return res.status(200).json(category)
-
+    catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "An error occured!", "error": error })
+    }
 }
 
-//get one category and products 
-export const getOneCategoryAndProducts = (req, res) => {
-    //category id from the params
-    const { id } = req.params;
-    const category = categories.find((c) => c.id === Number(id));
-
-    if (!category) {
-        return res.status(404).json({ error: "Category not found!" })
+//get category by id
+export const getCategoryById = async (req, res) => {
+    try {
+        const { id } = req.params
+        const category = await getCategoryByIdService(id)
+        return res.status(200).json(category)
     }
-
-    //get the products under that category
-    const categoryProducts = products.filter((product) => product.category === category.category_name)
-
-    //category + products
-    const categoryProductsObject = {
-        category,
-        categoryProducts
+    catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "An error occured!", "error": error })
     }
+}
 
-    return res.status(200).json({ categoryProductsObject })
+///get main categories
+export const getMainCategories = async (req, res) => {
+    try {
+        const mainCategories = await getMainCategoriesService()
+        return res.status(200).json(mainCategories)
+    } catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "An error occured!", "error": error })
+    }
+}
 
+//get sub categories
+export const getSubCategories = async (req, res) => {
+    try {
+        const { mainCategoryId } = req.params
+        const subCategories = await getSubCategoriesService(mainCategoryId)
+        return res.status(200).json(subCategories)
+    }
+    catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "An error occured!", "error": error })
+    }
+}
+
+//delete category
+export const deleteCategory = async (req, res) => {
+    try {
+        const { id } = req.params
+        const deletedCategory = await deleteCategoryService(id)
+        return res.status(200).json({ "message": "category deleted successfully", "category": deletedCategory })
+    }
+    catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "An error occured!", "error": error })
+    }
+}
+
+//update category
+export const updateCategory = async (req, res) => {
+    try {
+        const { id } = req.params
+        const categoryData = {
+            id,
+            ...req.body
+        }
+        const updatedCategory = await updateCategoryService(categoryData)
+        return res.status(200).json({ "message": "category updated successfully", "category": updatedCategory })
+    }
+    catch (error) {
+        console.log(error)
+        return res.status(400).json({ "message": "An error occured!", "error": error })
+    }
 }
