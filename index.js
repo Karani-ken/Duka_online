@@ -4,6 +4,7 @@ import pool from './Db/db.js';
 import dotenv from "dotenv"
 dotenv.config()
 import userRoutes from "./Routes/user.routes.js"
+import cartRoutes from "./Routes/cart.routes.js"
 import productRoutes from './Routes/product.routes.js';
 import categoryRoutes from "./Routes/category.routes.js"
 import cartRoutes from "./Routes/cart.routes.js"
@@ -15,6 +16,7 @@ const app = express();
 app.use(express.json()) //this an express inbuilt method for reading json data
 
 app.use("/users", userRoutes)
+app.use("/cart", cartRoutes)
 app.use("/products", productRoutes)
 app.use("/categories", categoryRoutes)
 app.use("/cart", cartRoutes)
