@@ -57,7 +57,7 @@ export const loginUserService = async (loginData) => {
     }
 
     const token = jwt.sign(
-        { id: user.userid, email: user.email, role: user.role },
+        { id: user.id, email: user.email, role: user.role },
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_AT || '1d' } // expires after 1 day
     )

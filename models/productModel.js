@@ -58,3 +58,13 @@ export const getProductsByUserIdModel = async (userId) => {
     const result = await pool.query(`SELECT * FROM products WHERE userid = $1`, [userId]);
     return result.rows;
 }
+
+//reduce the stock after an order is places
+//the stock >= quantity 
+export const decrementProductStock = async (productId, quantity) => {
+    const result = await pool.query(`UPDATE products SET stock = stock - $1 WHERE
+         productid = $2 AND stock >= $1 RETURNING *`, [quantity, productId])
+    return result.rows[0]
+}
+
+
