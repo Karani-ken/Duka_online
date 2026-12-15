@@ -1,27 +1,31 @@
-// middleware refers to functions that execute sequentially during
-//  the request-response cycle. They sit between the incoming client request and 
-// the server's final route handler, acting as a processing pipeline
-import jwt from 'jsonwebtoken'
-//protect routes: expects header Authorization: Bearer <token>
+/**
+ * a middleware refers to a function that executes sequantially during the request-response cycle
+ * 
+ */
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv"
+dotenv.config()
+//protect the routes: expects header Authorization: Bearer <token>
 export const verifyToken = (req, res, next) => {
     const header = req.headers.authorization;
+    
     if (!header || !header.startsWith("Bearer ")) {
-        return res.status(401).json({ "message": "No token provided" });
+        return res.status(401).json({ "message": "No token was provide!!" });
     }
-
     try {
-        req.user = jwt.verify(header.spliy(" ")[1], process.env.JWT_SECRET) //{id, role}
+        req.user = jwt.verify(header.split(" ")[1], process.env.JWT_SECRET)
         next()
     } catch (error) {
-        return res.status(401).json({ "message": "Invalid or expired token" });
+        return res.status(401).json({ "message": "invalid or expired token!" });
     }
 }
 
-//usage: router.delete("/:id", verifyToken, authorizeRoles("admin"), deleteUser)
+//usage: route delete user or authorizing and admin
 export const authorizeRoles = (...roles) => (req, res, next) => {
-    if (!req.user | !roles.includes(req.user.role)) {
-        return res.status(403).json({ "message": "Forbidden" });
+    if (!req.user || !roles.includes(req.user.role)) {
+        return res.status(403).json({ "message": "Forbidden Access!!" })
     }
 
     next();
 }
+
