@@ -8,8 +8,8 @@ import cartRoutes from "./Routes/cart.routes.js"
 import productRoutes from './Routes/product.routes.js';
 import categoryRoutes from "./Routes/category.routes.js"
 import orderRoutes from "./Routes/order.routes.js"
-//import paymentRoutes from "./Routes/payments.routes.js"*/
-const PORT = process.env.PORT
+import paymentRoutes from "./Routes/payments.routes.js"
+const PORT = process.env.PORT  
 const app = express();
 //middleware
 app.use(express.json()) //this an express inbuilt method for reading json data
@@ -20,7 +20,7 @@ app.use("/products", productRoutes)
 app.use("/categories", categoryRoutes)
 app.use("/cart", cartRoutes)
 app.use("/orders", orderRoutes)
-//app.use("/payment", paymentRoutes)*/
+app.use("/payment", paymentRoutes)
 
 
 
