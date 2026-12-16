@@ -7,8 +7,7 @@ import userRoutes from "./Routes/user.routes.js"
 import cartRoutes from "./Routes/cart.routes.js"
 import productRoutes from './Routes/product.routes.js';
 import categoryRoutes from "./Routes/category.routes.js"
-import cartRoutes from "./Routes/cart.routes.js"
-import orderRoutes from "./Routes/orders.routes.js"
+import orderRoutes from "./Routes/order.routes.js"
 //import paymentRoutes from "./Routes/payments.routes.js"*/
 const PORT = process.env.PORT
 const app = express();
