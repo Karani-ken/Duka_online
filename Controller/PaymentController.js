@@ -1,86 +1,38 @@
-import database from "../Db/database.js"
-const payments = database.payments
-const orders = database.orders
-const users = database.users
+import {
+    initiateStkPushService,
+    handleMpesaCallbackService
+} from "../services/paymentService.js"
 
-//getting all the payments
-export const getAllPayments = (req, res) => {
-    return res.json(payments)
-}
+//initiate stk push
+export const initiateStkPush = async (req, res) => {
+    try {
+        const { amount, phoneNumber, orderid } = req.body
 
-//getting a single payment
-export const getPaymentById = (req, res) => {
-    //get the payment id
-    const { id } = req.params
-    const payment = payments.find((p) => p.id === Number(id))
+        const result = await initiateStkPushService({ amount, phoneNumber, orderid })
 
-    //check if the payment was found
-    if (!payment) {
-        return res.status(404).json({ error: "payment not found" })
+        return res.status(200).json({
+            success: true,
+            transactionId: result.checkoutRequestID,
+            providerReference:
+                result.merchantRequestID || result.checkoutRequestID,
+            rawResponse: result.rawResponse,
+        })
+    } catch (error) {
+        console.error("Error initiating STK push:", error.message)
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message,
+        })
     }
-
-    return res.status(200).json(payment)
 }
 
-//creating payment
-export const createPayment = (req, res) => {
-    //id, order_id, amount,payment_method, transaction_reference, status, paid_at
-    const { order_id, amount, payment_method, transaction_reference, status } = req.body
-
-    const newPayment = {
-        id: payments.length + 1,
-        order_id,
-        amount,
-        payment_method,
-        transaction_reference,
-        status,
-        paid_at: Date.now()
+//handle mpesa callback
+export const mpesaCallback = async (req, res) => {
+    try {
+        await handleMpesaCallbackService(req.body)
+        return res.status(200).send("Callback processed successfully")
+    } catch (error) {
+        console.error("Error processing M-Pesa callback:", error.message)
+        return res.status(error.statusCode || 500).send(error.message)
     }
-
-    //adding the new payment to the array
-    payments.push(newPayment);
-
-    return res.status(201).json({
-        "message": "payment added successfully",
-        "payments": payments
-    })
-}
-
-
-//updating payment
-export const updatePayment = (req, res) => {
-    //payment id and status
-    const { id } = req.params;
-    const { status } = req.body;
-
-    //get the payment
-    const payment = payments.find((p) => p.id === Number(id))
-    let newStatus = status
-
-    //updating the status
-    payment.status = newStatus
-
-    return res.status(200).json({
-        "message": "Update was successful!!",
-        "payment": payment
-    })
-}
-
-
-//get user payment history 
-export const paymentHistory = (req, res) => {
-    //user id 
-    const { userid } = req.params
-    const paymentHistory = payments.map((payment) => {
-        const paidOrders = orders.filter((o) = o.id === payment.order_id);
-        const userOrders = paidOrders.filter((o) => o.user_id === Number(userid))
-        const user = users.find((u) => u.id === Number(userid));
-
-        return { userOrders, user }
-    })
-
-    return {
-        "paymentHistory": paymentHistory
-    }
-
 }

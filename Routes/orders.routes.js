@@ -12,7 +12,7 @@ const router = Router();
 
 router.use(verifyToken);     
 
-router.post("/", createOrder);
+router.post("/create", createOrder);
 router.get("/my-orders", getMyOrders);   // must come before /:orderid
 router.get("/", authorizeRoles("admin"), getAllOrders);
 router.get("/:orderid", getOrderById);
