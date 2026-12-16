@@ -7,15 +7,9 @@ import userRoutes from "./Routes/user.routes.js"
 import cartRoutes from "./Routes/cart.routes.js"
 import productRoutes from './Routes/product.routes.js';
 import categoryRoutes from "./Routes/category.routes.js"
-<<<<<<< HEAD
 import orderRoutes from "./Routes/orders.routes.js"
 import paymentRoutes from "./Routes/payments.routes.js"  
 const PORT = process.env.PORT
-=======
-import orderRoutes from "./Routes/order.routes.js"
-import paymentRoutes from "./Routes/payments.routes.js"
-const PORT = process.env.PORT  
->>>>>>> 9497c23de129badcf98be5aa2bada4fd994c1b24
 const app = express();
 //middleware
 app.use(express.json()) //this an express inbuilt method for reading json data
@@ -23,12 +17,7 @@ app.use(express.json()) //this an express inbuilt method for reading json data
 app.use("/users", userRoutes)
 app.use("/cart", cartRoutes)
 app.use("/products", productRoutes)
-<<<<<<< HEAD
 app.use("/categories", categoryRoutes)    
-=======
-app.use("/categories", categoryRoutes)
-app.use("/cart", cartRoutes)
->>>>>>> 9497c23de129badcf98be5aa2bada4fd994c1b24
 app.use("/orders", orderRoutes)
 app.use("/payment", paymentRoutes)
 
